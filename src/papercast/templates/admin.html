@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<section class="card"><h1>Job diagnostics</h1><table><thead><tr><th>Job</th><th>Status</th><th>Stage</th><th>Attempts</th></tr></thead><tbody>{% for job in jobs %}<tr><td>{{ job.id }}</td><td>{{ job.status }}</td><td>{{ job.current_stage }}</td><td>{{ job.attempts }}</td></tr>{% endfor %}</tbody></table></section>{% endblock %}

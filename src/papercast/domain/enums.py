@@ -1,0 +1,44 @@
+from enum import StrEnum
+
+
+class EpisodeFormat(StrEnum):
+    SEMINAR = "seminar"
+    QUICK_BRIEFING = "quick_briefing"
+    LECTURE = "lecture"
+    JOURNAL_CLUB = "journal_club"
+    ROLE_LENS = "role_lens"
+    PANEL = "panel"
+
+
+class Role(StrEnum):
+    RESEARCHER = "researcher"
+    SOFTWARE_ENGINEER = "software_engineer"
+    PRODUCT_MANAGER = "product_manager"
+
+
+class JobStatus(StrEnum):
+    DRAFT = "DRAFT"
+    QUEUED = "QUEUED"
+    PROCESSING = "PROCESSING"
+    AWAITING_REVIEW = "AWAITING_REVIEW"
+    QUEUED_FOR_AUDIO = "QUEUED_FOR_AUDIO"
+    PROCESSING_AUDIO = "PROCESSING_AUDIO"
+    PUBLISHING = "PUBLISHING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    CANCELLED = "CANCELLED"
+
+
+class Stage(StrEnum):
+    ACQUIRE = "ACQUIRE"
+    EXTRACT = "EXTRACT"
+    BUILD_EVIDENCE = "BUILD_EVIDENCE"
+    SYNTHESIZE = "SYNTHESIZE"
+    OUTLINE = "OUTLINE"
+    WRITE_SCRIPT = "WRITE_SCRIPT"
+    VERIFY_SCRIPT = "VERIFY_SCRIPT"
+    WAIT_FOR_REVIEW = "WAIT_FOR_REVIEW"
+    SEGMENT_SCRIPT = "SEGMENT_SCRIPT"
+    GENERATE_SPEECH = "GENERATE_SPEECH"
+    ASSEMBLE_AUDIO = "ASSEMBLE_AUDIO"
+    PUBLISH = "PUBLISH"

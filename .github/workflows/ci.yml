@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [stage, main]
+  pull_request:
+    branches: [main, stage]
+jobs:
+  quality:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: ./scripts/check.ps1
+  app-spec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: digitalocean/action-doctl@v2
+        if: ${{ env.DO_TOKEN_AVAILABLE == 'true' }}
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+      - run: doctl apps spec validate infra/digitalocean/app.yaml --schema-only
+        if: ${{ env.DO_TOKEN_AVAILABLE == 'true' }}
+      - run: echo "DigitalOcean schema validation awaits the repository secret."
+        if: ${{ env.DO_TOKEN_AVAILABLE != 'true' }}
+    env:
+      DO_TOKEN_AVAILABLE: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN != '' }}

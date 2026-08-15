@@ -1,0 +1,17 @@
+name: Deploy production
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: {group: papercast-production, cancel-in-progress: false}
+jobs:
+  deploy:
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+      - run: doctl apps spec validate infra/digitalocean/app.yaml --schema-only
+      - run: doctl apps create-deployment "${{ secrets.DO_APP_ID }}" --wait

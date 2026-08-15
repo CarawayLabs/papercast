@@ -1,0 +1,69 @@
+name: papercast
+region: nyc
+alerts:
+  - rule: DEPLOYMENT_FAILED
+envs:
+  - {key: PAPERCAST_ENV, value: production}
+  - {key: PAPERCAST_BASE_URL, value: "${APP_URL}"}
+  - {key: PAPERCAST_DATABASE_URL, value: "${papercast-db.DATABASE_URL}", type: SECRET}
+  - {key: PAPERCAST_SECRET_KEY, value: REQUIRED_SET_IN_DIGITALOCEAN, type: SECRET}
+  - {key: PAPERCAST_COOKIE_SECURE, value: "true"}
+  - {key: PAPERCAST_S3_ENDPOINT_URL, value: REQUIRED_SET_IN_DIGITALOCEAN, type: SECRET}
+  - {key: PAPERCAST_S3_REGION, value: nyc3}
+  - {key: PAPERCAST_S3_BUCKET, value: REQUIRED_SET_IN_DIGITALOCEAN, type: SECRET}
+  - {key: PAPERCAST_S3_ACCESS_KEY_ID, value: REQUIRED_SET_IN_DIGITALOCEAN, type: SECRET}
+  - {key: PAPERCAST_S3_SECRET_ACCESS_KEY, value: REQUIRED_SET_IN_DIGITALOCEAN, type: SECRET}
+  - {key: PAPERCAST_S3_FORCE_PATH_STYLE, value: "false"}
+  - {key: PAPERCAST_EMAIL_PROVIDER, value: smtp}
+  - {key: PAPERCAST_SMTP_HOST, value: REQUIRED_SET_IN_DIGITALOCEAN, type: SECRET}
+  - {key: PAPERCAST_SMTP_USERNAME, value: REQUIRED_SET_IN_DIGITALOCEAN, type: SECRET}
+  - {key: PAPERCAST_SMTP_PASSWORD, value: REQUIRED_SET_IN_DIGITALOCEAN, type: SECRET}
+  - {key: PAPERCAST_LLM_PROVIDER, value: openai}
+  - {key: PAPERCAST_TTS_PROVIDER, value: openai}
+  - {key: PAPERCAST_OPENAI_API_KEY, value: REQUIRED_SET_IN_DIGITALOCEAN, type: SECRET}
+services:
+  - name: web
+    github:
+      repo: CarawayLabs/papercast
+      branch: main
+      deploy_on_push: false
+    source_dir: /
+    dockerfile_path: Dockerfile
+    run_command: uvicorn papercast.main:app --host 0.0.0.0 --port 8080
+    http_port: 8080
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    instance_count: 1
+    inactivity_sleep:
+      after_seconds: 1800
+    health_check:
+      http_path: /health/live
+jobs:
+  - name: migrate
+    kind: PRE_DEPLOY
+    github:
+      repo: CarawayLabs/papercast
+      branch: main
+      deploy_on_push: false
+    source_dir: /
+    dockerfile_path: Dockerfile
+    run_command: alembic upgrade head
+    instance_size_slug: apps-s-1vcpu-0.5gb
+  - name: worker
+    kind: SCHEDULED
+    schedule:
+      cron: "*/15 * * * *"
+      time_zone: America/Denver
+    github:
+      repo: CarawayLabs/papercast
+      branch: main
+      deploy_on_push: false
+    source_dir: /
+    dockerfile_path: Dockerfile
+    run_command: python -m papercast.worker --drain --max-runtime-seconds 3300
+    instance_size_slug: apps-s-1vcpu-1gb
+databases:
+  - name: papercast-db
+    engine: PG
+    version: "16"
+    production: true
+    cluster_name: papercast-db
