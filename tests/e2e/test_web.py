@@ -87,6 +87,26 @@ def test_create_cancel_logout_and_admin(client: TestClient, db: Session, setting
     assert logout.status_code == 303
 
 
+def test_create_job_rejects_role_for_non_role_lens(
+    client: TestClient, db: Session, settings: Settings
+) -> None:
+    sign_in(client, db, settings, "role-validation@example.com")
+    form = client.get("/jobs/new")
+    response = client.post(
+        "/jobs/new",
+        data={
+            "title": "Invalid role selection",
+            "arxiv_ids": "2401.00001",
+            "episode_format": "journal_club",
+            "role": "researcher",
+            "target_minutes": "15",
+            "csrf_token": csrf_from(form.text),
+        },
+    )
+    assert response.status_code == 422
+    assert "Choose a role only when the format is Role Lens." in response.text
+
+
 def test_review_episode_feed_media_and_rotation(
     client: TestClient, db: Session, settings: Settings, storage: LocalStorage
 ) -> None:

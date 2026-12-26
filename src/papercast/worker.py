@@ -23,7 +23,7 @@ def run(*, drain: bool, max_runtime_seconds: int) -> int:
                     break
                 time.sleep(2)
                 continue
-            process_job(db, job, storage)
+            process_job(db, job, storage, settings)
             processed += 1
     return processed
 

@@ -8,6 +8,7 @@ from fastapi import Depends, FastAPI, Form, HTTPException, Request, Response, st
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from pydantic import ValidationError
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
@@ -149,6 +150,7 @@ def create_app(settings: Settings | None = None, storage: Storage | None = None)
                 "formats": list(EpisodeFormat),
                 "roles": list(Role),
                 "csrf": csrf(request),
+                "error": None,
             },
         )
 
@@ -171,12 +173,26 @@ def create_app(settings: Settings | None = None, storage: Storage | None = None)
         ]
         if not 1 <= len(ids) <= cfg.max_sources:
             raise HTTPException(status_code=422, detail="Submit between 1 and 10 sources")
-        config = EpisodeConfig(
-            format=EpisodeFormat(episode_format),
-            role=Role(role) if role else None,
-            target_minutes=target_minutes,
-            review_required=review_required,
-        )
+        try:
+            config = EpisodeConfig(
+                format=EpisodeFormat(episode_format),
+                role=Role(role) if role else None,
+                target_minutes=target_minutes,
+                review_required=review_required,
+            )
+        except (ValidationError, ValueError):
+            return templates.TemplateResponse(
+                request,
+                "job_new.html",
+                {
+                    "user": user,
+                    "formats": list(EpisodeFormat),
+                    "roles": list(Role),
+                    "csrf": csrf(request),
+                    "error": "Choose a role only when the format is Role Lens.",
+                },
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            )
         job = EpisodeJob(
             owner_id=user.id,
             title=title.strip() or "Untitled episode",

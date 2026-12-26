@@ -20,7 +20,7 @@ def test_fake_pipeline_publishes_mp3_and_durable_stages(db: Session, settings, s
     db.commit()
     claimed = claim_job(db, "worker-one", settings)
     assert claimed is not None
-    process_job(db, claimed, storage)
+    process_job(db, claimed, storage, settings)
     db.refresh(job)
     episode = db.scalar(select(Episode).where(Episode.job_id == job.id))
     assert job.status == "COMPLETED"
@@ -38,7 +38,7 @@ def test_review_path_pauses_then_resumes(db: Session, settings, storage) -> None
     db.commit()
     claimed = claim_job(db, "worker-one", settings)
     assert claimed is not None
-    process_job(db, claimed, storage)
+    process_job(db, claimed, storage, settings)
     assert job.status == "AWAITING_REVIEW"
     revision = db.scalar(select(ScriptRevision).where(ScriptRevision.job_id == job.id))
     assert revision is not None

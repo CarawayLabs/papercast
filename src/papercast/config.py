@@ -37,7 +37,17 @@ class Settings(BaseSettings):
     llm_model_synthesis: str = "gpt-5.6-terra"
     llm_model_script: str = "gpt-5.6-terra"
     llm_model_verify: str = "gpt-5.6-sol"
+    llm_reasoning_effort: str | None = "medium"
     tts_provider: Literal["fake", "openai", "elevenlabs", "azure"] = "fake"
+    openai_tts_model: str = "tts-1-hd"
+    openai_tts_narrator_voice: str | None = None
+    elevenlabs_api_key: str | None = None
+    elevenlabs_model: str = "eleven_multilingual_v2"
+    elevenlabs_narrator_voice_id: str | None = None
+    elevenlabs_panel_researcher_voice_id: str | None = None
+    elevenlabs_panel_engineer_voice_id: str | None = None
+    elevenlabs_panel_product_manager_voice_id: str | None = None
+    elevenlabs_panel_skeptic_voice_id: str | None = None
     max_sources: int = Field(default=10, ge=1, le=10)
     max_upload_bytes: int = 104_857_600
     max_total_pages: int = 500
@@ -67,6 +77,8 @@ class Settings(BaseSettings):
                     missing.append(f"PAPERCAST_{name.upper()}")
             if self.llm_provider == "openai" and not self.openai_api_key:
                 missing.append("PAPERCAST_OPENAI_API_KEY")
+            if self.tts_provider == "elevenlabs" and not self.elevenlabs_api_key:
+                missing.append("PAPERCAST_ELEVENLABS_API_KEY")
             if missing:
                 raise ValueError("production configuration missing: " + ", ".join(missing))
         return self
